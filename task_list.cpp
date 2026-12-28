@@ -1,4 +1,6 @@
 #include "task_list.hpp"
+
+#include <algorithm>
 #include <vector>
 
 int TaskList::add(const std::string &title) {
@@ -20,10 +22,14 @@ Task *TaskList::find(int id) {
 }
 
 bool TaskList::remove(int id) {
- size_t removedCont = std::erase_if(tasks_, [id](const Task& task) {
+ auto it = std::remove_if(tasks_.begin(),tasks_.end(), [id](const Task& task) {
      return task.id() == id;
  });
-    return removedCont > 0;
+    if (it != tasks_.end()) {
+        tasks_.erase(it,tasks_.end());
+        return true;
+    }
+    return false;
 }
 bool TaskList::complete(int id) {
     Task* task = TaskList::find(id);

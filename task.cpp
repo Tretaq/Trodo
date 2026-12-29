@@ -1,10 +1,10 @@
 #include "task.hpp"
 #include <utility>
 
-Task::Task(int id, std::string): id_(id),title_(std::move(title())) {}
+Task::Task(int id, std::string title): id_(id),title_(std::move(title)) {}
 
 int Task::id() const {
-    return id();
+    return id_;
 }
 
 bool Task::isDone() const {
@@ -13,7 +13,6 @@ bool Task::isDone() const {
 
 void Task::markDone() {
     done_ = !done_;
-    return;
 }
 
 const std::string &Task::title() const {

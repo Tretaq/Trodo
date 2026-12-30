@@ -3,8 +3,7 @@
 
 class Task {
 public:
-    Task(int id, std::string);
-
+    Task(int id, std::string title, bool done = false);
     int id() const;
     const std::string& title() const;
     bool isDone() const;

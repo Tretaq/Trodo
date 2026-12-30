@@ -9,6 +9,8 @@ public:
     bool complete(int id);
     bool remove(int id);
     const std::vector<Task>& all() const;
+    bool save(const std::string& path) const;
+    bool load(const std::string& path);
 private:
     Task* find(int id);
     std::vector<Task> tasks_;

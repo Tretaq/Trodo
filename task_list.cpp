@@ -1,8 +1,10 @@
 #include "task_list.hpp"
-
 #include <algorithm>
 #include <vector>
-
+#include <filesystem>
+#include <fstream>
+#include <nlohmann/json.hpp>
+using json = nlohmann::json;
 int TaskList::add(const std::string &title) {
     tasks_.emplace_back(nextId_, title);
     return nextId_++;
@@ -36,4 +38,32 @@ bool TaskList::complete(int id) {
     if (task == nullptr) return false;
     task->markDone();
     return true;
+}
+
+bool TaskList::save(const std::string &path) const {
+    json data;
+    data["next_id"] = nextId_;
+    data["tasks"] = json::array();
+
+    for (const auto& task : tasks_) {
+        data["tasks"].push_back({
+            {"id", task.id()},
+            {"title", task.title()},
+            {"completed",task.isDone()}
+        });
+    }
+    const std::string tmp = path + ".tmp";
+    std::ofstream out(tmp);
+    if (!out) {
+        return false;
+    }
+    out << data.dump(4);
+
+    out.close();
+    if (!out) {
+        return false;
+    }
+    std::error_code ec;
+    std::filesystem::rename(tmp,path,ec);
+    return !ec;
 }

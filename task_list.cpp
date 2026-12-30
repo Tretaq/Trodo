@@ -49,7 +49,7 @@ bool TaskList::save(const std::string &path) const {
         data["tasks"].push_back({
             {"id", task.id()},
             {"title", task.title()},
-            {"completed",task.isDone()}
+            {"done",task.isDone()}
         });
     }
     const std::string tmp = path + ".tmp";

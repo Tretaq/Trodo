@@ -3,8 +3,26 @@
 #include <string>
 #include "task_list.hpp"
 
+namespace {
+    constexpr const char* kTaskFile = "tasks.json";
+
+    bool saveOrReport(const TaskList& list) {
+        if (!list.save(kTaskFile)) {
+            std::cerr << "Error: Failed to save tasks to " << kTaskFile << "\n";
+            return false;
+        }
+        return true;
+    }
+}
+
 int main() {
     TaskList list;
+
+        if (!list.load(kTaskFile)) {
+            std::cerr << "Error: Failed to load to" << kTaskFile <<". Aborting.\n";
+            return 1;
+        }
+
     std::string line;
     std::cout << "Commands: add <title>, list, done <id>, delete <id>, quit\n";
 
@@ -18,11 +36,12 @@ int main() {
         }else if (command == "add") {
             std::string title;
             std::getline(args >> std::ws, title);
-            if (title == "") {
+            if (title.empty()) {
                 std::cout << "Error: Title cannot be empty\n";
                 continue;
             }
             std::cout << list.add(title) << "\n";
+            saveOrReport(list);
         } else if (command == "list") {
             for (const Task &task : list.all()) {
                 std::cout <<  task.id() << " " << (task.isDone() ? "[x]" : "[ ]") << " " << task.title() << "\n";
@@ -32,6 +51,7 @@ int main() {
             if (args >> id) {
                 if (list.complete(id)) {
                     std::cout << "Marked task " << id << " as done.\n";
+                    saveOrReport(list);
                 } else {
                     std::cout << "Task " << id << " not found.\n";
                 }
@@ -43,6 +63,7 @@ int main() {
             if (args >> id) {
                 if (list.remove(id)) {
                     std::cout << "Deleted task " << id << ".\n";
+                    saveOrReport(list);
                 } else {
                     std::cout << "Task " << id << " not found.\n";
                 }

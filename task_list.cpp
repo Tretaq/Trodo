@@ -67,3 +67,33 @@ bool TaskList::save(const std::string &path) const {
     std::filesystem::rename(tmp,path,ec);
     return !ec;
 }
+
+ bool TaskList::load(const std::string &path) {
+    if (!std::filesystem::exists(path)) {
+        return true;
+    }
+    std::ifstream in(path);
+    if (!in) {
+        return false;
+    }
+    try {
+        const json data = json::parse(in);
+        std::vector<Task> loaded;
+
+        for (const auto& item : data.at("tasks")) {
+            Task t(item.at("id").get<int>(),item.at("title").get<std::string>());
+            if (item.value("done", false)) {
+                t.markDone();
+            }
+
+            loaded.push_back(std::move(t));
+        }
+        const int parseNextId = data.at("next_id").get<int>();
+
+        tasks_ = std::move(loaded);
+        nextId_ = parseNextId;
+    } catch (const json::exception&) {
+        return false;
+    }
+    return true;
+}

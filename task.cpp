@@ -1,7 +1,7 @@
 #include "task.hpp"
 #include <utility>
 
-Task::Task(int id, std::string title, bool done): id_(id),title_(std::move(title)) {}
+Task::Task(int id, std::string title): id_(id), title_(std::move(title)), done_(false) {}
 
 int Task::id() const {
     return id_;

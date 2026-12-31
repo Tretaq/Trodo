@@ -51,6 +51,31 @@ bool isValidDate(const std::string &text) {
         maxDay = 29;
     }
     return  day >= 1 && day <= maxDay;
-
 }
 
+Priority Task::priority() const {
+    return priority_;
+}
+
+void Task::setPriority(Priority  p) {
+    priority_ = p;
+}
+
+std::string toString(Priority p) {
+    switch (p) {
+        case Priority::Low:
+            return "low";
+        case Priority::Medium:
+            return "medium";
+        case  Priority::High:
+            return "high";
+    }
+    return "medium";
+}
+
+std::optional<Priority> parsePriority(const std::string &text) {
+    if (text == "low") return Priority::Low;
+    if (text == "medium") return Priority::Medium;
+    if (text == "high") return Priority::High;
+    return std::nullopt;
+}

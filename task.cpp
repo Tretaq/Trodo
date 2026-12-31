@@ -79,3 +79,15 @@ std::optional<Priority> parsePriority(const std::string &text) {
     if (text == "high") return Priority::High;
     return std::nullopt;
 }
+
+const std::set<std::string> &Task::tags() const {
+    return tags_;
+}
+
+bool Task::addTag(const std::string &tag) {
+    return tags_.insert(tag).second;// second returns bool if succeeded
+}
+
+bool Task::removeTag(const std::string &tag) {
+    return tags_.erase(tag) > 0;
+}

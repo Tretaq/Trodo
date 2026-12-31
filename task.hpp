@@ -20,7 +20,11 @@ public:
     void setPriority(Priority p);
     const std::optional<std::string>& due() const;
     void setDue(std::optional<std::string> date);
+    const std::set<std::string>& tags() const;
+    bool addTag(const std::string& tag) ;
+    bool removeTag(const std::string& tag);
 private:
+    std::set<std::string> tags_;
     Priority priority_ = Priority::Medium;
     std::optional<std::string> due_;
     int id_;

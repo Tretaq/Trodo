@@ -11,8 +11,8 @@ public:
     const std::vector<Task>& all() const;
     bool save(const std::string& path) const;
     bool load(const std::string& path);
-private:
     Task* find(int id);
+private:
     std::vector<Task> tasks_;
     int nextId_ = 1;
 };

@@ -33,7 +33,7 @@ bool isValidDate(const std::string &text) {
     }
     for (int i = 0 ; i < 10 ; ++i) {
         if (i == 4 || i == 7) {
-            return false;
+            continue;
         }
         if (!std::isdigit(static_cast<unsigned char>(text[i]))) {
             return false;

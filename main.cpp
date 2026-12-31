@@ -1,3 +1,4 @@
+#include <complex>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -24,7 +25,9 @@ int main() {
         }
 
     std::string line;
-    std::cout << "Commands: add <title>, list, done <id>, delete <id>, quit\n";
+    std::cout << "Commands: add <title>, list, done <id>, delete <id>\n"
+             "priority <id> low|medium|high, due <id> YYYY-MM-DD|none,\n"
+    "tag <id> <name>, untag <id> <name>, quit\n";
 
     while (std::cout << "> " && std::getline(std::cin, line)) {
         std::istringstream args(line);
@@ -44,7 +47,14 @@ int main() {
             saveOrReport(list);
         } else if (command == "list") {
             for (const Task &task : list.all()) {
-                std::cout <<  task.id() << " " << (task.isDone() ? "[x]" : "[ ]") << " " << task.title() << "\n";
+                std::cout <<  task.id() << " " << (task.isDone() ? "[x]" : "[ ]") << " " << task.title() << " (" << toString(task.priority()) <<  ")";
+                if (task.due()) {
+                    std::cout << " due " << *task.due();
+                }
+                for (const auto& tag : task.tags()) {
+                    std::cout << " #" << tag;
+                }
+                std::cout << "\n";
             }
         } else if (command == "done") {
             int id;
@@ -69,6 +79,64 @@ int main() {
                 }
             } else {
                 std::cout <<  "Usage: delete <id>\n";
+            }
+        } else if (command == "priority") {
+            int id;
+            std::string value;
+            if (!(args >> id >> value)) {
+                std::cout << "Usage: priority <id> low|medium|high\n";
+                continue;
+            }
+            Task* task = list.find(id);
+            auto p = parsePriority(value);
+            if (!task) {
+                std::cout << "Task " << id << " not found.\n";
+            } else if (!p) {
+                std::cout << "Unknown priority: " << value << "\n";
+            } else {
+                task->setPriority(*p);
+                saveOrReport(list);
+            }
+
+        } else if (command == "due") {
+            int id;
+            std::string value;
+            if (!(args >> id >> value)) {
+                std::cout << "Usage: due <id> YYYY-MM-DD|none\n";
+                continue;
+            }
+            Task* task = list.find(id);
+            if (!task) {
+                std::cout << "Task " << id << " not found.\n";
+            } else if (value == "none") {
+                task->setDue(std::nullopt);
+                saveOrReport(list);
+            } else if (!isValidDate(value)) {
+                std::cout << "Invalid date: " << value << "\n";
+            } else {
+                task->setDue(value);
+                saveOrReport(list);
+            }
+        } else if (command == "tag" || command == "untag") {
+            int id;
+            std::string name;
+            if (!(args >> id >> name)) {
+                std::cout << "Usage: " << command << " <id> <name>\n";
+                continue;
+            }
+            Task* task = list.find(id);
+            if (!task) {
+                std::cout << "Task " << id << " not found.\n";
+            } else if (command == "tag") {
+                if (task->addTag(name)) {
+                    saveOrReport(list);
+                } else {
+                    std::cout << "Task already has that tag.\n";
+                }
+            } else if (task->removeTag(name)) {
+                saveOrReport(list);
+            } else {
+                std::cout << "Task has no such tag.\n";
             }
         } else if (!command.empty()){
             std::cout << "Unknown command: " << command << "\n";

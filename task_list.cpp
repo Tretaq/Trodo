@@ -46,11 +46,18 @@ bool TaskList::save(const std::string &path) const {
     data["tasks"] = json::array();
 
     for (const auto& task : tasks_) {
-        data["tasks"].push_back({
+        json item = {
             {"id", task.id()},
             {"title", task.title()},
-            {"done",task.isDone()}
-        });
+            {"done", task.isDone()},
+            {"priority", toString(task.priority())},
+            {"tags", task.tags()}
+        };
+        if (task.due()) {
+            item["due"] = *task.due();
+        }
+
+        data["tasks"].push_back(item);
     }
     const std::string tmp = path + ".tmp";
     std::ofstream out(tmp);
@@ -84,6 +91,13 @@ bool TaskList::save(const std::string &path) const {
             Task t(item.at("id").get<int>(),item.at("title").get<std::string>());
             if (item.value("done", false)) {
                 t.markDone();
+            }
+            t.setPriority(parsePriority(item.value("priority", "medium")).value_or(Priority::Medium));
+            if (item.contains("due")) {
+                t.setDue(item.at("due").get<std::string>());
+            }
+            for (const auto& tag : item.value("tags", json::array())) {
+                t.addTag(tag.get<std::string>());
             }
 
             loaded.push_back(std::move(t));

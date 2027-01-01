@@ -14,8 +14,18 @@ namespace {
         }
         return true;
     }
+    void printTaskLine(const Task& task) {
+        std::cout <<  task.id() << " " << (task.isDone() ? "[x]" : "[ ]") << " " << task.title() << " (" << toString(task.priority()) <<  ")";
+        if (task.due()) {
+            std::cout << " due " << *task.due();
+        }
+        for (const auto& tag : task.tags()) {
+            std::cout<< " #" << tag;
+        }
+        std::cout << "\n";
+    }
 }
-  
+
 int main() {
     TaskList list;
 
@@ -23,7 +33,17 @@ int main() {
             std::cerr << "Error: Failed to load to" << kTaskFile <<". Aborting.\n";
             return 1;
         }
-
+        const std::string today = todayDate();
+        bool printedHeader = false;
+        for (const Task& task : list.all()) {
+            if (task.isOverdue(today)) {
+                if (!printedHeader) {
+                    std::cout << "Overdue:\n";
+                    printedHeader = true;
+                }
+                printTaskLine(task);
+            }
+        }
     std::string line;
     std::cout << "Commands: add <title>, list, done <id>, delete <id>\n"
              "priority <id> low|medium|high, due <id> YYYY-MM-DD|none,\n"

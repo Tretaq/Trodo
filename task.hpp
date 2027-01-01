@@ -8,6 +8,7 @@ enum class Priority { Low, Medium, High};
 std::string toString(Priority p);
 std::optional<Priority> parsePriority(const std::string& text);
 bool isValidDate(const std::string& text);
+std::string todayDate();
 
 class Task {
 public:
@@ -23,6 +24,7 @@ public:
     const std::set<std::string>& tags() const;
     bool addTag(const std::string& tag) ;
     bool removeTag(const std::string& tag);
+    bool isOverdue(const std::string today) const;
 private:
     std::set<std::string> tags_;
     Priority priority_ = Priority::Medium;
@@ -30,4 +32,5 @@ private:
     int id_;
     std::string title_;
     bool done_;
+    std::string dueDate_;
 };

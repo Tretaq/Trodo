@@ -1,6 +1,7 @@
 #include "task.hpp"
 #include <utility>
 #include <cctype>
+#include <ctime>
 Task::Task(int id, std::string title): id_(id), title_(std::move(title)), done_(false) {}
 
 int Task::id() const {
@@ -90,4 +91,20 @@ bool Task::addTag(const std::string &tag) {
 
 bool Task::removeTag(const std::string &tag) {
     return tags_.erase(tag) > 0;
+}
+
+std::string todayDate() {
+    std::time_t now = std::time(nullptr);
+    std::tm local{};
+    localtime_r(&now,&local);
+    char buffer[11];
+    std::strftime(buffer, sizeof(buffer), "%Y-%m-%d", &local);
+    return buffer;
+}
+
+bool Task::isOverdue(const std::string today) const {
+    if (done_ || dueDate_.empty()) {
+        return false;
+    }
+    return dueDate_ < today;
 }

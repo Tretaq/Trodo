@@ -2,6 +2,8 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+
+#include "query.hpp"
 #include "task_list.hpp"
 
 namespace {
@@ -66,16 +68,58 @@ int main() {
             std::cout << list.add(title) << "\n";
             saveOrReport(list);
         } else if (command == "list") {
-            for (const Task &task : list.all()) {
-                std::cout <<  task.id() << " " << (task.isDone() ? "[x]" : "[ ]") << " " << task.title() << " (" << toString(task.priority()) <<  ")";
-                if (task.due()) {
-                    std::cout << " due " << *task.due();
+            std::vector<Task> shown = list.all();
+            std::string word;
+            bool ok = true;
+            while (ok && args >> word) {
+                if (word == "open") {
+                    shown = filterTasks(shown,
+                        [](const Task& t){ return !t.isDone();});
+                } else if (word == "done") {
+                    shown = filterTasks(shown,
+                        [](const Task& t){return t.isDone();});
+                } else if (word == "overdue") {
+                    const std::string today = todayDate();
+                    shown = filterTasks(shown,[&today](const Task& t){return t.isOverdue(today);});
+                } else if (word == "tag") {
+                    std::string name;
+                    if (args >> name) {
+                        shown = filterTasks(shown,[&name](const Task& t){return t.tags().count(name) > 0;});
+                    } else {
+                        ok = false;
+                    }
+                } else if (word == "priority") {
+                    std::string value;
+                    args >> value;
+                    auto p = parsePriority(value);
+                    if (p) {
+                        shown = filterTasks(shown, [p](const Task& t){ return t.priority() == *p;});
+                    } else {
+                        ok = false;
+                    }
+                } else if (word == "sort") {
+                    std::string key;
+                    args >> key;
+                    if (key == "due") {
+                        shown = sortByDue(shown);
+                    } else if (key == "priority") {
+                        shown = sortByPriority(shown);
+                    } else {
+                        ok = false;
+                    }
+                } else {
+                    ok = false;
                 }
-                for (const auto& tag : task.tags()) {
-                    std::cout << " #" << tag;
-                }
-                std::cout << "\n";
             }
+            if (!ok) {
+                std::cout << "Usage: list [open|done|overdue] [tag <name>] "
+                "[priority <level>] [sort due|priority]\n";
+            } else {
+                for (const Task& task : shown) {
+                    printTaskLine(task);
+                }
+            }
+
         } else if (command == "done") {
             int id;
             if (args >> id) {

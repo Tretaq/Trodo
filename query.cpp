@@ -22,3 +22,9 @@ std::vector<Task> sortByDue(std::vector<Task> tasks) {
         });
     return tasks;
 }
+
+std::vector<Task> filterTasks(const std::vector<Task> &tasks, const std::function<bool(const Task &)> &keep) {
+    std::vector<Task> result;
+    std::copy_if(tasks.begin(), tasks.end(), std::back_inserter(result), keep);
+    return result;
+}

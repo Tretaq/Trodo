@@ -103,8 +103,8 @@ std::string todayDate() {
 }
 
 bool Task::isOverdue(const std::string today) const {
-    if (done_ || dueDate_.empty()) {
+    if (done_ || !due_) {
         return false;
     }
-    return dueDate_ < today;
+    return *due_ < today;
 }

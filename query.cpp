@@ -13,8 +13,8 @@ std::vector<Task> sortByPriority(std::vector<Task> tasks) {
 std::vector<Task> sortByDue(std::vector<Task> tasks) {
     std::stable_sort(tasks.begin(),tasks.end(),
         [](const Task& a, const Task& b) {
-            bool aHasDate = !a.due()->empty();
-            bool bHasDate = !b.due()->empty();
+            bool aHasDate = !a.due().has_value();
+            bool bHasDate = !b.due().has_value();
             if (aHasDate != bHasDate) {
                 return aHasDate;
             }

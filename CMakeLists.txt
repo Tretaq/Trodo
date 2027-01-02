@@ -8,7 +8,9 @@ add_executable(Trodo main.cpp
         task.cpp
         task.hpp
         task_list.cpp
-        task_list.hpp)
+        task_list.hpp
+        query.cpp
+        query.hpp)
 
 target_compile_options(Trodo PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(Trodo PRIVATE nlohmann_json::nlohmann_json)
